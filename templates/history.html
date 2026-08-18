@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Scan History - PhishGuard{% endblock %}
+
+{% block content %}
+<section class="hero compact">
+    <div>
+        <span class="badge">LOCAL DATABASE</span>
+        <h1>Scan History</h1>
+        <p>Recent URL analyses stored by this application.</p>
+    </div>
+</section>
+
+<section class="card">
+    {% if scans %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>URL</th>
+                    <th>Prediction</th>
+                    <th>Risk</th>
+                    <th>Scanned At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for scan in scans %}
+                <tr>
+                    <td>{{ scan.id }}</td>
+                    <td class="url-cell" title="{{ scan.url }}">{{ scan.url }}</td>
+                    <td>
+                        <span class="status
+                            {% if scan.prediction == 'Phishing' %}status-danger
+                            {% elif scan.prediction == 'Suspicious' %}status-warning
+                            {% else %}status-success{% endif %}">
+                            {{ scan.prediction }}
+                        </span>
+                    </td>
+                    <td>{{ "%.2f"|format(scan.risk_score) }}%</td>
+                    <td>{{ scan.scanned_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty">
+            <h2>No scans yet</h2>
+            <p>Go to the Scanner and analyze your first URL.</p>
+            <a class="button-link" href="{{ url_for('index') }}">Open Scanner</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

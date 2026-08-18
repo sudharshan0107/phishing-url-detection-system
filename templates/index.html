@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}URL Scanner - PhishGuard{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="badge">MACHINE LEARNING • CYBER SECURITY</span>
+        <h1>Phishing URL Detection System</h1>
+        <p>
+            Analyze URL structure and identify potentially suspicious or phishing URLs
+            without opening the website.
+        </p>
+    </div>
+</section>
+
+<section class="card scanner-card">
+    <h2>🔎 Scan a URL</h2>
+    <p class="muted">
+        Enter a URL such as <code>https://example.com</code>.
+        The application analyzes URL characteristics locally.
+    </p>
+
+    <form method="POST" class="scan-form">
+        <label for="url">Website URL</label>
+        <div class="input-row">
+            <input
+                id="url"
+                name="url"
+                type="text"
+                value="{{ url }}"
+                placeholder="https://example.com"
+                autocomplete="off"
+                required
+            >
+            <button type="submit">Check URL</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="alert error">⚠️ {{ error }}</div>
+    {% endif %}
+</section>
+
+{% if result %}
+<section class="card result-card">
+    <div class="result-header">
+        <div>
+            <span class="muted">Prediction</span>
+            <h2 class="
+                {% if result.prediction == 'Phishing' %}danger
+                {% elif result.prediction == 'Suspicious' %}warning
+                {% else %}success{% endif %}
+            ">
+                {{ result.prediction }}
+            </h2>
+        </div>
+
+        <div class="risk-score">
+            <span>Risk Score</span>
+            <strong>{{ result.risk_score }}%</strong>
+            <small>{{ result.risk_level }} Risk</small>
+        </div>
+    </div>
+
+    <div class="progress">
+        <div
+            class="progress-bar
+            {% if result.prediction == 'Phishing' %}danger-bg
+            {% elif result.prediction == 'Suspicious' %}warning-bg
+            {% else %}success-bg{% endif %}"
+            style="width: {{ result.risk_score }}%;"
+        ></div>
+    </div>
+
+    <div class="result-grid">
+        <div>
+            <h3>Why was it flagged?</h3>
+            <ul class="reason-list">
+                {% for reason in result.reasons %}
+                    <li>{{ reason }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div>
+            <h3>URL Features</h3>
+            <div class="feature-table">
+                <div><span>URL Length</span><b>{{ result.features.url_length }}</b></div>
+                <div><span>Dots</span><b>{{ result.features.dot_count }}</b></div>
+                <div><span>Hyphens</span><b>{{ result.features.hyphen_count }}</b></div>
+                <div><span>Special Characters</span><b>{{ result.features.special_char_count }}</b></div>
+                <div><span>@ Symbol</span><b>{{ "Yes" if result.features.at_count else "No" }}</b></div>
+                <div><span>IP Address</span><b>{{ "Yes" if result.features.has_ip else "No" }}</b></div>
+                <div><span>HTTPS</span><b>{{ "Yes" if result.features.uses_https else "No" }}</b></div>
+                <div><span>Subdomains</span><b>{{ result.features.subdomain_count }}</b></div>
+                <div><span>Suspicious Words</span><b>{{ result.features.suspicious_word_count }}</b></div>
+                <div><span>URL Shortener</span><b>{{ "Yes" if result.features.is_shortened else "No" }}</b></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notice">
+        <strong>Important:</strong>
+        This project performs static URL analysis. It does not visit or execute the submitted website.
+        A legitimate prediction does not guarantee that a website is safe.
+    </div>
+</section>
+{% endif %}
+
+<section class="info-grid">
+    <div class="card mini-card">
+        <span class="icon">🔐</span>
+        <h3>Safe Analysis</h3>
+        <p>The submitted URL is analyzed as text; the application does not open it.</p>
+    </div>
+    <div class="card mini-card">
+        <span class="icon">🤖</span>
+        <h3>Machine Learning</h3>
+        <p>A Logistic Regression model classifies URLs into three categories.</p>
+    </div>
+    <div class="card mini-card">
+        <span class="icon">📊</span>
+        <h3>Scan History</h3>
+        <p>Previous scans are stored locally in an SQLite database.</p>
+    </div>
+</section>
+{% endblock %}
